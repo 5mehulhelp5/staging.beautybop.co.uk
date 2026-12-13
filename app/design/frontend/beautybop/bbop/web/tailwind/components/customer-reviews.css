@@ -1,0 +1,876 @@
+/* Customer review invitation page */
+
+.bb-review-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.bb-review-verified svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    max-width: 16px;
+    flex-shrink: 0;
+    color: inherit;
+}
+
+/* Product rating controls */
+.bb-review-ratings {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.bb-review-rating-group {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0 0 16px;
+}
+
+.bb-review-rating-group:last-child {
+    margin-bottom: 0;
+}
+
+.bb-review-rating-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.bb-review-stars {
+    position: relative;
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.bb-review-stars input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.bb-review-stars label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    color: #d1d5db;
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.bb-review-stars input:checked ~ label {
+    color: #d4a017;
+}
+
+.bb-review-stars input:focus-visible + label {
+    outline: 2px solid #bf277c;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (hover: hover) {
+    .bb-review-stars:hover label {
+        color: #d1d5db;
+    }
+
+    .bb-review-stars label:hover,
+    .bb-review-stars label:hover ~ label {
+        color: #d4a017;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bb-review-stars label {
+        transition: none;
+    }
+}
+
+/* Product review text fields */
+.bb-review-fields {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.bb-review-field {
+    margin-bottom: 20px;
+}
+
+.bb-review-field:last-child {
+    margin-bottom: 0;
+}
+
+.bb-review-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.bb-review-required {
+    color: #bf277c;
+}
+
+.bb-review-field input[type="text"],
+.bb-review-field textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #111827;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+.bb-review-field input[type="text"] {
+    height: 46px;
+}
+
+.bb-review-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.bb-review-field input::placeholder,
+.bb-review-field textarea::placeholder {
+    color: #6b7280;
+}
+
+.bb-review-field input:focus,
+.bb-review-field textarea:focus {
+    border-color: #bf277c;
+    outline: 2px solid #bf277c;
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.bb-review-field-help {
+    margin-top: 6px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Responsive customer review layout */
+.bb-review-container {
+    width: 100%;
+    max-width: 672px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.bb-review-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.bb-review-grid > section {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+    .bb-review-container {
+        max-width: 1200px;
+    }
+
+    .bb-review-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+}
+
+/* Customer review page typography */
+.bb-review-container > section h2 {
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.bb-review-container > section p {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.bb-review-grid > section > h2 {
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 700;
+}
+
+.bb-review-grid > section > p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.bb-review-grid article h3 {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.bb-review-verified {
+    font-size: 13px;
+}
+
+@media (min-width: 1024px) {
+    .bb-review-container > section h2 {
+        font-size: 32px;
+    }
+
+    .bb-review-container > section p {
+        font-size: 16px;
+    }
+
+    .bb-review-grid > section > h2 {
+        font-size: 24px;
+    }
+
+    .bb-review-grid > section > p {
+        font-size: 16px;
+    }
+
+    .bb-review-grid article h3 {
+        font-size: 18px;
+    }
+
+    .bb-review-verified {
+        font-size: 14px;
+    }
+}
+
+/* Main customer review heading */
+.bb-review-container > section h1 {
+    font-size: 26px;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+    .bb-review-container > section h1 {
+        font-size: 32px;
+    }
+}
+
+/* Customer review submission */
+.bb-review-submit {
+    padding: 28px 20px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.bb-review-submit h2 {
+    margin-bottom: 12px;
+    color: #111827;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.bb-review-submit p {
+    margin-bottom: 12px;
+    color: #4b5563;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.bb-review-submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    min-height: 52px;
+    padding: 14px 28px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #bf277c;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.bb-review-submit-button:hover:not(:disabled) {
+    background: #9d1e65;
+}
+
+.bb-review-submit-button:focus-visible {
+    outline: 2px solid #bf277c;
+    outline-offset: 4px;
+}
+
+.bb-review-submit-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.bb-review-submit p.bb-review-submit-help,
+.bb-review-submit p.bb-review-submit-security {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.bb-review-submit p.bb-review-submit-security {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+    .bb-review-submit {
+        padding: 36px;
+    }
+
+    .bb-review-submit h2 {
+        font-size: 26px;
+    }
+}
+
+/* Customer review display name preference */
+.bb-review-display-name {
+    padding: 24px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.bb-review-display-name fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.bb-review-display-name legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: #111827;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.bb-review-display-intro {
+    margin-bottom: 20px;
+    color: #4b5563;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.bb-review-display-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.bb-review-display-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #bf277c;
+}
+
+.bb-review-display-option:has(input:checked) {
+    border-color: #bf277c;
+    background: #fdf5fa;
+}
+
+.bb-review-display-option input:focus-visible {
+    outline: 2px solid #bf277c;
+    outline-offset: 3px;
+}
+
+.bb-review-display-option span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.bb-review-display-privacy {
+    margin-top: 16px;
+    margin-bottom: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+    .bb-review-display-name {
+        padding: 32px 36px;
+    }
+
+    .bb-review-display-name legend {
+        font-size: 26px;
+    }
+
+    .bb-review-display-option {
+        max-width: 480px;
+        font-size: 16px;
+    }
+}
+
+/* Customer review submission feedback */
+.bb-review-feedback {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 20px auto 8px;
+    padding: 16px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Validation warning */
+.bb-review-feedback[data-state="warning"] {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #92400e;
+}
+
+/* Submission in progress */
+.bb-review-feedback[data-state="loading"] {
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+    color: #9d174d;
+}
+
+/* Successful submission */
+.bb-review-feedback[data-state="success"] {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+/* Submission error */
+.bb-review-feedback[data-state="error"] {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.bb-review-feedback:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Respect hidden submission elements */
+.bb-review-feedback[hidden],
+.bb-review-submit-button[hidden],
+#bb-service-review-section[hidden] {
+    display: none !important;
+}
+
+/* Disabled review controls */
+.bb-review-stars input:disabled + label {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.bb-review-display-option:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.bb-review-field textarea:disabled {
+    background: #f9fafb;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+/* Submission loading indicator */
+#bb-customer-review-form[aria-busy="true"]
+.bb-review-submit-button {
+    gap: 10px;
+    cursor: wait;
+}
+
+#bb-customer-review-form[aria-busy="true"]
+.bb-review-submit-button::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: bb-review-spinner 0.8s linear infinite;
+}
+
+@keyframes bb-review-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (min-width: 1024px) {
+    .bb-review-feedback {
+        padding: 18px 24px;
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #bb-customer-review-form[aria-busy="true"]
+    .bb-review-submit-button::before {
+        animation: none;
+    }
+
+    .bb-review-submit-button {
+        transition: none;
+    }
+}
+
+/* Previously submitted service feedback */
+.bb-review-service-received {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.bb-review-service-received-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.bb-review-service-received-heading svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.bb-review-service-received p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.bb-review-service-received p:last-child {
+    margin-bottom: 0;
+}
+
+/* Customer review confirmation page */
+
+.bb-review-success-page {
+    min-height: 100vh;
+    padding: 32px 16px;
+    background: #f9fafb;
+}
+
+.bb-review-success-container {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.bb-review-success-brand {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.bb-review-success-brand img {
+    display: block;
+    width: 192px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.bb-review-success-brand p {
+    margin-top: 10px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+/* Confirmation card */
+
+.bb-review-success-card {
+    padding: 28px 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    text-align: center;
+}
+
+.bb-review-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.bb-review-success-icon svg {
+    display: block;
+    width: 44px;
+    height: 44px;
+}
+
+.bb-review-success-card h1 {
+    margin: 0 0 12px;
+    color: #111827;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.bb-review-success-subtitle {
+    margin-bottom: 20px;
+    color: #bf277c;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.bb-review-success-description {
+    max-width: 520px;
+    margin: 0 auto 28px;
+    color: #4b5563;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Feedback received summary */
+
+.bb-review-success-summary {
+    margin-bottom: 28px;
+    padding: 24px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+}
+
+.bb-review-success-stars {
+    margin-bottom: 12px;
+    color: #d4a017;
+    font-size: 28px;
+    letter-spacing: 5px;
+    line-height: 1.2;
+}
+
+.bb-review-success-summary h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.bb-review-success-summary p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Continue shopping CTA */
+
+.bb-review-success-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    min-height: 52px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    background: #bf277c;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.bb-review-success-button:hover {
+    background: #a91f6c;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.bb-review-success-button:focus-visible {
+    outline: 2px solid #bf277c;
+    outline-offset: 4px;
+}
+
+.bb-review-success-button svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.bb-review-success-closing {
+    margin: 24px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Confirmation footer */
+
+.bb-review-success-footer {
+    padding: 24px 12px 8px;
+    text-align: center;
+}
+
+.bb-review-success-footer p {
+    margin-bottom: 10px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.bb-review-success-footer a {
+    color: #374151;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+/* Desktop and tablet */
+
+@media (min-width: 640px) {
+    .bb-review-success-page {
+        padding: 48px 24px;
+    }
+
+    .bb-review-success-brand {
+        margin-bottom: 36px;
+    }
+
+    .bb-review-success-brand img {
+        width: 224px;
+    }
+
+    .bb-review-success-card {
+        padding: 48px;
+    }
+
+    .bb-review-success-icon {
+        width: 96px;
+        height: 96px;
+    }
+
+    .bb-review-success-icon svg {
+        width: 52px;
+        height: 52px;
+    }
+
+    .bb-review-success-card h1 {
+        font-size: 34px;
+    }
+
+    .bb-review-success-subtitle {
+        font-size: 20px;
+    }
+
+    .bb-review-success-description {
+        font-size: 16px;
+    }
+
+    .bb-review-success-summary {
+        padding: 28px 24px;
+    }
+
+    .bb-review-success-stars {
+        font-size: 32px;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .bb-review-success-button {
+        transition: none;
+    }
+}
+
+/* Keep confirmation CTA text white across Magento link states */
+.bb-review-success-card a.bb-review-success-button,
+.bb-review-success-card a.bb-review-success-button:link,
+.bb-review-success-card a.bb-review-success-button:visited,
+.bb-review-success-card a.bb-review-success-button:hover,
+.bb-review-success-card a.bb-review-success-button:focus,
+.bb-review-success-card a.bb-review-success-button:active {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.bb-review-success-button svg {
+    color: inherit;
+}
+
+/* Customer review unavailable invitation page */
+
+.bb-review-success-icon.bb-review-unavailable-icon {
+    background: #fffbeb;
+    color: #b58b20;
+}

@@ -1,0 +1,493 @@
+<?php
+/** @var \BeautyBop\CustomerReviews\Block\Review $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$products = $block->getReviewProducts();
+$ratings = $block->getReviewRatings();
+$serviceStatus = $block->getServiceReviewStatus();
+$displayName = !empty($products) && !empty($ratings)
+    ? $block->getCustomerReviewDisplayName()
+    : 'Verified Customer';
+
+$hasReviewableProducts = !empty($ratings)
+    && !empty(array_filter(
+        $products,
+        static fn(array $product): bool =>
+            !empty($product['catalogue_available'])
+    ));
+?>
+<div class="min-h-screen bg-gray-50 py-8 px-4 sm:py-12">
+
+    <div class="bb-review-container">
+
+        <!-- Branding -->
+        <header class="text-center mb-8">
+
+            <img
+                src="<?= $escaper->escapeUrl(
+                    $block->getViewFileUrl('images/logo.png')
+                ) ?>"
+                alt="BeautyBop"
+                width="594"
+                height="117"
+                class="w-48 sm:w-56 h-auto mx-auto"
+            />
+
+            <p class="text-xs uppercase tracking-widest text-gray-500 mt-2">
+                Customer Reviews
+            </p>
+
+        </header>
+
+        <!-- Introduction -->
+        <section class="bg-white rounded-xl border border-gray-200
+                        shadow-sm p-6 sm:p-8 mb-6 text-center">
+
+            <h1 class="text-2xl sm:text-3xl font-semibold
+                       text-gray-900 mb-4">
+                How was your experience?
+            </h1>
+
+            <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                Thank you for shopping with BeautyBop.
+                We would love to hear your feedback about your purchase
+                and your shopping experience.
+            </p>
+
+        </section>
+
+        <form
+            id="bb-customer-review-form"
+            method="post"
+            action="<?= $escaper->escapeUrl(
+                $block->getUrl(
+                    'customerreviews/review/submit',
+                    ['_secure' => true, '_nosid' => true]
+                )
+            ) ?>"
+        >
+
+            <?= $block->getChildHtml('review_formkey') ?>
+
+        <div class="bb-review-grid">
+
+        <!-- Product review -->
+        <section class="bg-white rounded-xl border border-gray-200
+                        shadow-sm p-6 sm:p-8 mb-6">
+
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">
+                Review your purchase
+            </h2>
+
+            <p class="text-sm text-gray-600">
+                Tell us what you thought of your purchased products.
+            </p>
+
+           <?php if (!empty($products)): ?>
+
+                <div class="mt-6 space-y-4">
+
+                    <?php foreach ($products as $product): ?>
+
+                        <article data-review-product
+                                 class="rounded-lg border border-gray-200
+                                        bg-white p-4 sm:p-6">
+
+                            <div class="flex items-center gap-4 sm:gap-6">
+
+                                <!-- Product image -->
+                                <div class="w-20 sm:w-28 flex-shrink-0">
+
+                                    <img
+                                        src="<?= $escaper->escapeUrl(
+                                            $product['image_url']
+                                        ) ?>"
+                                        alt="<?= $escaper->escapeHtmlAttr(
+                                            $product['name']
+                                        ) ?>"
+                                        width="160"
+                                        height="160"
+                                        class="w-full h-auto object-contain"
+                                        loading="lazy"
+                                    />
+
+                                </div>
+
+                                <!-- Product information -->
+                                <div class="flex-1 min-w-0">
+
+                                    <h3 class="text-sm sm:text-base
+                                            font-semibold text-gray-900
+                                            leading-relaxed">
+
+                                        <?= $escaper->escapeHtml(
+                                            $product['name']
+                                        ) ?>
+
+                                    </h3>
+
+                                    <div class="bb-review-verified">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true">
+
+                                            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+                                            <path d="m9 12 2 2 4-4"/>
+
+                                        </svg>
+
+                                        <span>Verified purchase</span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <?php if (!$product['catalogue_available']): ?>
+
+                                <p class="mt-4 text-sm text-gray-500">
+                                    This product is no longer available
+                                    for review.
+                                </p>
+
+                            <?php elseif (!empty($ratings)): ?>
+
+                                <div class="bb-review-ratings">
+
+                                    <?php foreach ($ratings as $rating): ?>
+
+                                        <?php
+                                        $groupName = sprintf(
+                                            'reviews[%d][ratings][%d]',
+                                            (int) $product['review_item_id'],
+                                            (int) $rating['rating_id']
+                                        );
+                                        ?>
+
+                                        <fieldset class="bb-review-rating-group"
+                                                  data-review-required="<?= $rating['required'] ? '1' : '0' ?>">
+
+                                            <legend class="bb-review-rating-label">
+                                                <?= $escaper->escapeHtml(
+                                                    $rating['label']
+                                                ) ?>
+
+                                                <?php if ($rating['required']): ?>
+                                                    <span class="bb-review-required">*</span>
+                                                <?php else: ?>
+                                                    <span class="bb-review-field-help">
+                                                        (optional)
+                                                    </span>
+                                                <?php endif; ?>
+
+                                            </legend>
+
+                                            <div class="bb-review-stars">
+
+                                                <?php foreach (
+                                                    array_reverse($rating['options'])
+                                                    as $option
+                                                ): ?>
+
+                                                    <?php
+                                                    $inputId = sprintf(
+                                                        'review-%d-rating-%d-option-%d',
+                                                        (int) $product['review_item_id'],
+                                                        (int) $rating['rating_id'],
+                                                        (int) $option['option_id']
+                                                    );
+                                                    ?>
+
+                                                    <input
+                                                        type="radio"
+                                                        id="<?= $escaper->escapeHtmlAttr($inputId) ?>"
+                                                        name="<?= $escaper->escapeHtmlAttr($groupName) ?>"
+                                                        value="<?= (int) $option['option_id'] ?>"
+                                                        aria-label="<?= $escaper->escapeHtmlAttr(
+                                                            sprintf('%d out of 5 stars', $option['value'])
+                                                        ) ?>"
+                                                    />
+
+                                                    <label
+                                                        for="<?= $escaper->escapeHtmlAttr($inputId) ?>"
+                                                        title="<?= (int) $option['value'] ?> out of 5 stars">
+
+                                                        <span aria-hidden="true">&#9733;</span>
+
+                                                    </label>
+
+                                                <?php endforeach; ?>
+
+                                            </div>
+
+                                        </fieldset>
+
+                                    <?php endforeach; ?>
+
+                                </div>
+
+                                <?php
+                                $reviewItemId = (int) $product['review_item_id'];
+                                ?>
+
+                                <div class="bb-review-fields">
+
+                                    <div class="bb-review-field">
+
+                                        <label for="review-detail-<?= $reviewItemId ?>">
+                                            Your review (optional)
+                                        </label>
+
+                                        <textarea
+                                            id="review-detail-<?= $reviewItemId ?>"
+                                            name="reviews[<?= $reviewItemId ?>][detail]"
+                                            placeholder="Share your experience with this product..."
+                                            rows="4"
+                                            maxlength="5000"
+                                        ></textarea>
+
+                                        <p class="bb-review-field-help">
+                                            Your product review will appear as
+                                            your chosen display name if approved.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            <?php else: ?>
+
+                                <p class="mt-4 text-sm text-gray-500">
+                                    Product ratings are currently unavailable.
+                                </p>
+
+                            <?php endif; ?>
+
+                        </article>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            <?php else: ?>
+
+                <div class="mt-6 p-6 rounded-lg bg-gray-50
+                            border border-gray-200">
+
+                    <p class="text-sm text-gray-500 text-center">
+                        There are currently no products available
+                        for review.
+                    </p>
+
+                </div>
+
+            <?php endif; ?>
+
+        </section>
+
+        <!-- Service review -->
+        <section id="bb-service-review-section"
+                 class="bg-white rounded-xl border border-gray-200
+                        shadow-sm p-6 sm:p-8 mb-6">
+
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">
+                Review our service
+            </h2>
+
+            <?php if ($serviceStatus === 'available'): ?>
+
+            <p class="text-sm text-gray-600">
+                Help us improve your BeautyBop shopping experience.
+            </p>
+
+            <div class="bb-review-fields">
+
+                <div class="bb-review-field">
+
+                    <label for="service-review-comment">
+                        Your feedback (optional)
+                    </label>
+
+                    <textarea
+                        id="service-review-comment"
+                        name="service[comment]"
+                        placeholder="Tell us about your shopping and delivery experience..."
+                        rows="4"
+                        maxlength="5000"
+                    ></textarea>
+
+                    <p class="bb-review-field-help">
+                        Your feedback helps us improve BeautyBop.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <?php elseif ($serviceStatus === 'submitted'): ?>
+
+                <div class="bb-review-service-received">
+
+                    <div class="bb-review-service-received-heading">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="24"
+                             height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="m8 12 3 3 5-6"/>
+
+                        </svg>
+
+                        <strong>Feedback received</strong>
+
+                    </div>
+
+                    <p>
+                        Thank you for already sharing your shopping
+                        and delivery experience with us.
+                    </p>
+
+                    <p>No further service feedback is required.</p>
+
+                </div>
+
+            <?php else: ?>
+
+                <p class="mt-4 text-sm text-gray-500">
+                    Service feedback is currently unavailable.
+                </p>
+
+            <?php endif; ?>
+
+        </section>
+
+        </div>
+
+            <!-- Customer display name -->
+            <?php if ($hasReviewableProducts): ?>
+
+                <section class="bb-review-display-name">
+
+                    <fieldset>
+
+                        <legend>Your display name</legend>
+
+                        <p class="bb-review-display-intro">
+                            Choose how your name will appear
+                            alongside your product review.
+                        </p>
+
+                        <?php if ($displayName !== 'Verified Customer'): ?>
+
+                            <label class="bb-review-display-option">
+                                <input
+                                    type="radio"
+                                    name="display_preference"
+                                    value="named"
+                                />
+                                <span>
+                                    <?= $escaper->escapeHtml($displayName) ?>
+                                </span>
+                            </label>
+
+                        <?php endif; ?>
+
+                        <label class="bb-review-display-option">
+                            <input
+                                type="radio"
+                                name="display_preference"
+                                value="anonymous"
+                                checked
+                            />
+                            <span>
+                                Verified Customer (anonymous)
+                            </span>
+                        </label>
+
+                        <p class="bb-review-display-privacy">
+                            Your full name and email address are not
+                            included in your public reviewer name.
+                        </p>
+
+                    </fieldset>
+
+                </section>
+
+            <?php endif; ?>
+
+            <!-- Review submission -->
+            <section class="bb-review-submit">
+
+                <h2>Thank you for sharing your feedback</h2>
+
+                <p>
+                    You can review your purchase, our service or both.
+                </p>
+
+                <p class="bb-review-submit-help">
+                    Please select an overall product rating for
+                    each product you choose to review.
+                    All other feedback is optional.
+                </p>
+
+                <div
+                    id="bb-review-feedback"
+                    class="bb-review-feedback"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    tabindex="-1"
+                    hidden
+                ></div>
+
+                <button
+                    type="submit"
+                    id="bb-review-submit-button"
+                    class="bb-review-submit-button"
+                    disabled
+                >
+                    Submit your review
+                </button>
+
+                <p class="bb-review-submit-security">
+                    Your feedback is submitted securely.
+                </p>
+
+            </section>
+
+        </form>
+
+        <!-- Footer -->
+        <footer class="text-center py-4">
+
+            <p class="text-xs text-gray-500 mb-3">
+                Secure customer review. No login required.
+            </p>
+
+            <a href="<?= $escaper->escapeUrl($block->getUrl('')) ?>"
+               class="text-sm text-gray-700 underline">
+                Return to BeautyBop
+            </a>
+
+        </footer>
+
+    </div>
+
+</div>

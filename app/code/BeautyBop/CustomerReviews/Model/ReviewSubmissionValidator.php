@@ -1,0 +1,226 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BeautyBop\CustomerReviews\Model;
+
+use Magento\Framework\Exception\LocalizedException;
+
+class ReviewSubmissionValidator
+{
+    public function __construct(
+        private readonly ReviewProducts $reviewProducts,
+        private readonly ReviewRatings $reviewRatings
+    ) {
+    }
+
+    public function validate(
+        array $data,
+        ?array $eligibleProducts = null
+    ): array {
+        $reviews = $data['reviews'] ?? [];
+        $service = $data['service'] ?? [];
+
+        if (!is_array($reviews) || !is_array($service)) {
+            throw new LocalizedException(
+                __('Invalid review submission.')
+            );
+        }
+
+        $displayPreference = $this->validateDisplayPreference($data);
+
+        $products = $this->validateProducts(
+            $reviews,
+            $eligibleProducts ?? $this->reviewProducts->getProducts()
+        );
+        $serviceReview = $this->validateService($service);
+
+        if (empty($products) && $serviceReview === null) {
+            throw new LocalizedException(
+                __('Please complete at least one review.')
+            );
+        }
+
+        return [
+            'products' => $products,
+            'service' => $serviceReview,
+            'display_preference' => $displayPreference
+        ];
+    }
+
+    private function validateDisplayPreference(array $data): string
+    {
+        if (!array_key_exists('display_preference', $data)) {
+            return 'anonymous';
+        }
+
+        $preference = $data['display_preference'];
+
+        if (
+            !is_string($preference)
+            || !in_array(
+                $preference,
+                ['named', 'anonymous'],
+                true
+            )
+        ) {
+            throw new LocalizedException(
+                __('Invalid review display preference.')
+            );
+        }
+
+        return $preference;
+    }
+
+    private function validateProducts(
+        array $reviews,
+        array $eligibleProducts
+    ): array {
+        $allowedProducts = [];
+
+        foreach ($eligibleProducts as $product) {
+            $allowedProducts[$product['review_item_id']] = $product;
+        }
+
+        $allowedRatings = [];
+        $requiredRatings = [];
+
+        foreach ($this->reviewRatings->getRatings() as $rating) {
+            $ratingId = (int) $rating['rating_id'];
+
+            $allowedRatings[$ratingId] = array_column(
+                $rating['options'],
+                'option_id'
+            );
+
+            if ($rating['required']) {
+                $requiredRatings[] = $ratingId;
+            }
+        }
+
+        $validated = [];
+
+        foreach ($reviews as $itemId => $review) {
+            if (
+                !isset($allowedProducts[$itemId])
+                || !is_array($review)
+            ) {
+                throw new LocalizedException(
+                    __('Invalid product review.')
+                );
+            }
+
+            $detail = $this->getText($review, 'detail', 5000);
+
+            $ratings = $review['ratings'] ?? [];
+
+            if (!is_array($ratings)) {
+                throw new LocalizedException(
+                    __('Invalid product ratings.')
+                );
+            }
+
+            // Ignore products without any customer feedback.
+            if ($detail === '' && empty($ratings)) {
+                continue;
+            }
+
+            // Fail safely if the mandatory rating is not configured.
+            if (count($requiredRatings) !== 1) {
+                throw new LocalizedException(
+                    __('Product ratings are currently unavailable.')
+                );
+            }
+
+            foreach ($requiredRatings as $requiredRatingId) {
+                if (!array_key_exists($requiredRatingId, $ratings)) {
+                    throw new LocalizedException(
+                        __('Please select an overall product rating.')
+                    );
+                }
+            }
+
+            $validatedRatings = [];
+
+            foreach ($ratings as $ratingId => $optionId) {
+                $optionId = $this->getPositiveInteger($optionId);
+
+                if (
+                    !isset($allowedRatings[$ratingId])
+                    || !in_array(
+                        $optionId,
+                        $allowedRatings[$ratingId],
+                        true
+                    )
+                ) {
+                    throw new LocalizedException(
+                        __('Invalid product rating option.')
+                    );
+                }
+
+                $validatedRatings[(int) $ratingId] = $optionId;
+            }
+
+            $validated[] = [
+                'review_item_id' => (int) $itemId,
+                'product_id' => (int) $allowedProducts[$itemId]['product_id'],
+                'detail' => $detail,
+                'ratings' => $validatedRatings
+            ];
+        }
+
+        return $validated;
+    }
+
+    private function validateService(array $service): ?array
+    {
+        $comment = $this->getText($service, 'comment', 5000);
+
+        if ($comment === '') {
+            return null;
+        }
+
+        return [
+            'comment' => $comment
+        ];
+    }
+
+    private function getText(
+        array $data,
+        string $field,
+        int $maxLength
+    ): string {
+        $value = $data[$field] ?? '';
+
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+            throw new LocalizedException(
+                __('Invalid review text.')
+            );
+        }
+
+        $value = trim($value);
+
+        if (mb_strlen($value, 'UTF-8') > $maxLength) {
+            throw new LocalizedException(
+                __('A review field exceeds its maximum length.')
+            );
+        }
+
+        return $value;
+    }
+
+    private function getPositiveInteger(mixed $value): int
+    {
+        if (!is_int($value) && !is_string($value)) {
+            return 0;
+        }
+
+        $result = filter_var(
+            $value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        return $result === false ? 0 : $result;
+    }
+}

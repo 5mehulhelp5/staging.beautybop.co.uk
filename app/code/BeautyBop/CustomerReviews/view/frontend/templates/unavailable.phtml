@@ -1,0 +1,119 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$homeUrl = $block->getUrl(
+    '',
+    ['_secure' => true, '_nosid' => true]
+);
+?>
+
+<div class="bb-review-success-page">
+
+    <div class="bb-review-success-container">
+
+        <header class="bb-review-success-brand">
+
+            <img
+                src="<?= $escaper->escapeUrl(
+                    $block->getViewFileUrl('images/logo.png')
+                ) ?>"
+                alt="BeautyBop"
+                width="594"
+                height="117"
+            />
+
+            <p>Customer Reviews</p>
+
+        </header>
+
+        <section class="bb-review-success-card"
+                 aria-labelledby="bb-review-unavailable-title">
+
+            <div class="bb-review-success-icon bb-review-unavailable-icon"
+                 aria-hidden="true">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="48"
+                     height="48"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+
+                </svg>
+
+            </div>
+
+            <h1 id="bb-review-unavailable-title">
+                This review invitation is no longer available
+            </h1>
+
+            <p class="bb-review-success-subtitle">
+                Thank you for shopping with BeautyBop.
+            </p>
+
+            <p class="bb-review-success-description">
+                Your review link may have expired,
+                already been used or is no longer valid.
+            </p>
+
+            <div class="bb-review-success-summary">
+
+                <h2>Need a little help?</h2>
+
+                <p>
+                    If you have any questions about your purchase,
+                    please contact our customer service team.
+                </p>
+
+            </div>
+
+            <a href="<?= $escaper->escapeUrl($homeUrl) ?>"
+               class="bb-review-success-button">
+
+                <span>Continue Shopping</span>
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="20"
+                     height="20"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+
+                </svg>
+
+            </a>
+
+            <p class="bb-review-success-closing">
+                Thank you for supporting our business.
+                We look forward to welcoming you back.
+            </p>
+
+        </section>
+
+        <footer class="bb-review-success-footer">
+
+            <p>BeautyBop &middot; Established 2014</p>
+
+            <a href="<?= $escaper->escapeUrl($homeUrl) ?>">
+                Return to BeautyBop
+            </a>
+
+        </footer>
+
+    </div>
+
+</div>
