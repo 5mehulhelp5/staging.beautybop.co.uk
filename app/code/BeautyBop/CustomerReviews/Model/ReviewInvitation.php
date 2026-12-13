@@ -15,17 +15,20 @@ class ReviewInvitation
     private ResourceConnection $resourceConnection;
     private OrderEligibility $orderEligibility;
     private Token $token;
+    private ReviewProductAvailability $productAvailability;
 
     public function __construct(
         OrderRepositoryInterface $orderRepository,
         ResourceConnection $resourceConnection,
         OrderEligibility $orderEligibility,
-        Token $token
+        Token $token,
+        ReviewProductAvailability $productAvailability
     ) {
         $this->orderRepository = $orderRepository;
         $this->resourceConnection = $resourceConnection;
         $this->orderEligibility = $orderEligibility;
         $this->token = $token;
+        $this->productAvailability = $productAvailability;
     }
 
     public function create(int $orderId): array
@@ -150,6 +153,13 @@ class ReviewInvitation
             }
 
             if (isset($items[$productId])) {
+                continue;
+            }
+
+            if (!$this->productAvailability->exists(
+                $productId,
+                (int) $order->getStoreId()
+            )) {
                 continue;
             }
 

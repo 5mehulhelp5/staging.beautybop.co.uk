@@ -21,7 +21,8 @@ class ReviewSubmission
         private readonly StoreManagerInterface $storeManager,
         private readonly OrderRepositoryInterface $orderRepository,
         private readonly OrderEligibility $orderEligibility,
-        private readonly CustomerDisplayName $customerDisplayName
+        private readonly CustomerDisplayName $customerDisplayName,
+        private readonly ReviewProducts $reviewProducts
     ) {
     }
 
@@ -88,7 +89,17 @@ class ReviewSubmission
                 );
             }
 
-            $validated = $this->validator->validate($data);
+            $eligibleProducts = $this->reviewProducts
+                ->getProductsForRequest(
+                    $request,
+                    $order,
+                    $storeId
+                );
+
+            $validated = $this->validator->validate(
+                $data,
+                $eligibleProducts
+            );
 
             $displayName = CustomerDisplayName::ANONYMOUS_NAME;
 
@@ -163,15 +174,14 @@ class ReviewSubmission
                 );
             }
 
+            // Count only products that remain eligible for review.
             // Optional service feedback does not affect completion.
-            $remainingProducts = (int) $connection->fetchOne(
-                $connection->select()
-                    ->from(
-                        $itemTable,
-                        ['total' => new \Zend_Db_Expr('COUNT(*)')]
-                    )
-                    ->where('request_id = ?', $requestId)
-                    ->where('submitted_at IS NULL')
+            $remainingProducts = count(
+                $this->reviewProducts->getProductsForRequest(
+                    $request,
+                    $order,
+                    $storeId
+                )
             );
 
             $completed = $remainingProducts === 0;

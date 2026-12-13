@@ -867,3 +867,10 @@
 .bb-review-success-button svg {
     color: inherit;
 }
+
+/* Customer review unavailable invitation page */
+
+.bb-review-success-icon.bb-review-unavailable-icon {
+    background: #fffbeb;
+    color: #b58b20;
+}

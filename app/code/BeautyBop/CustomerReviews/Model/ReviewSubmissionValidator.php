@@ -14,8 +14,10 @@ class ReviewSubmissionValidator
     ) {
     }
 
-    public function validate(array $data): array
-    {
+    public function validate(
+        array $data,
+        ?array $eligibleProducts = null
+    ): array {
         $reviews = $data['reviews'] ?? [];
         $service = $data['service'] ?? [];
 
@@ -27,7 +29,10 @@ class ReviewSubmissionValidator
 
         $displayPreference = $this->validateDisplayPreference($data);
 
-        $products = $this->validateProducts($reviews);
+        $products = $this->validateProducts(
+            $reviews,
+            $eligibleProducts ?? $this->reviewProducts->getProducts()
+        );
         $serviceReview = $this->validateService($service);
 
         if (empty($products) && $serviceReview === null) {
@@ -67,11 +72,13 @@ class ReviewSubmissionValidator
         return $preference;
     }
 
-    private function validateProducts(array $reviews): array
-    {
+    private function validateProducts(
+        array $reviews,
+        array $eligibleProducts
+    ): array {
         $allowedProducts = [];
 
-        foreach ($this->reviewProducts->getProducts() as $product) {
+        foreach ($eligibleProducts as $product) {
             $allowedProducts[$product['review_item_id']] = $product;
         }
 

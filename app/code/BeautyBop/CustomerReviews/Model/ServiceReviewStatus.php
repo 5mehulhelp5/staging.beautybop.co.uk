@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace BeautyBop\CustomerReviews\Model;
 
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Sales\Api\OrderRepositoryInterface;
+use Magento\Sales\Model\Order;
 use Magento\Store\Model\StoreManagerInterface;
 
 class ServiceReviewStatus
@@ -12,7 +15,9 @@ class ServiceReviewStatus
     public function __construct(
         private readonly ResourceConnection $resourceConnection,
         private readonly ReviewSession $reviewSession,
-        private readonly StoreManagerInterface $storeManager
+        private readonly StoreManagerInterface $storeManager,
+        private readonly OrderRepositoryInterface $orderRepository,
+        private readonly OrderEligibility $orderEligibility
     ) {
     }
 
@@ -45,6 +50,27 @@ class ServiceReviewStatus
         $requestId = (int) ($request['request_id'] ?? 0);
 
         if ($requestId <= 0) {
+            return self::STATUS_UNAVAILABLE;
+        }
+
+        $orderId = (int) ($request['order_id'] ?? 0);
+
+        if ($orderId <= 0) {
+            return self::STATUS_UNAVAILABLE;
+        }
+
+        try {
+            $order = $this->orderRepository->get($orderId);
+        } catch (NoSuchEntityException $exception) {
+            return self::STATUS_UNAVAILABLE;
+        }
+
+        if (
+            !$order instanceof Order
+            || (int) $order->getEntityId() !== $orderId
+            || (int) $order->getStoreId() !== $storeId
+            || !$this->orderEligibility->isEligible($order)
+        ) {
             return self::STATUS_UNAVAILABLE;
         }
 

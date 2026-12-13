@@ -9,7 +9,7 @@ use BeautyBop\CustomerReviews\Model\ReviewSession;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\Controller\Result\RedirectFactory;
-use Magento\Framework\Controller\Result\RawFactory;
+use BeautyBop\CustomerReviews\Model\ReviewUnavailablePage;
 use Magento\Framework\Data\Form\FormKey\Validator;
 use Magento\Framework\UrlInterface;
 use Magento\Store\Model\StoreManagerInterface;
@@ -18,7 +18,7 @@ class Authorise implements HttpPostActionInterface
 {
     private Http $request;
     private RedirectFactory $redirectFactory;
-    private RawFactory $rawFactory;
+    private ReviewUnavailablePage $reviewUnavailablePage;
     private Validator $formKeyValidator;
     private UrlInterface $urlBuilder;
     private StoreManagerInterface $storeManager;
@@ -28,7 +28,7 @@ class Authorise implements HttpPostActionInterface
     public function __construct(
         Http $request,
         RedirectFactory $redirectFactory,
-        RawFactory $rawFactory,
+        ReviewUnavailablePage $reviewUnavailablePage,
         Validator $formKeyValidator,
         UrlInterface $urlBuilder,
         StoreManagerInterface $storeManager,
@@ -37,7 +37,7 @@ class Authorise implements HttpPostActionInterface
     ) {
         $this->request = $request;
         $this->redirectFactory = $redirectFactory;
-        $this->rawFactory = $rawFactory;
+        $this->reviewUnavailablePage = $reviewUnavailablePage;
         $this->formKeyValidator = $formKeyValidator;
         $this->urlBuilder = $urlBuilder;
         $this->storeManager = $storeManager;
@@ -102,23 +102,7 @@ class Authorise implements HttpPostActionInterface
 
     private function forbidden()
     {
-        $result = $this->rawFactory->create();
-
-        $result->setHttpResponseCode(403);
-
-        $result->setHeader(
-            'Content-Type',
-            'text/plain; charset=UTF-8',
-            true
-        );
-
-        $result->setContents(
-            'Your review invitation is invalid or has expired.'
-        );
-
-        $this->applySecurityHeaders($result);
-
-        return $result;
+        return $this->reviewUnavailablePage->create();
     }
 
     private function applySecurityHeaders($result): void

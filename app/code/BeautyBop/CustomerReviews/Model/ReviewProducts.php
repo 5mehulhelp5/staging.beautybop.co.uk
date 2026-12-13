@@ -6,6 +6,7 @@ namespace BeautyBop\CustomerReviews\Model;
 
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\StoreManagerInterface;
@@ -17,19 +18,22 @@ class ReviewProducts
     private OrderRepositoryInterface $orderRepository;
     private StoreManagerInterface $storeManager;
     private OrderEligibility $orderEligibility;
+    private ReviewProductAvailability $productAvailability;
 
     public function __construct(
         ReviewSession $reviewSession,
         ResourceConnection $resourceConnection,
         OrderRepositoryInterface $orderRepository,
         StoreManagerInterface $storeManager,
-        OrderEligibility $orderEligibility
+        OrderEligibility $orderEligibility,
+        ReviewProductAvailability $productAvailability
     ) {
         $this->reviewSession = $reviewSession;
         $this->resourceConnection = $resourceConnection;
         $this->orderRepository = $orderRepository;
         $this->storeManager = $storeManager;
         $this->orderEligibility = $orderEligibility;
+        $this->productAvailability = $productAvailability;
     }
 
     public function getProducts(): array
@@ -61,6 +65,35 @@ class ReviewProducts
             (int) $order->getStoreId() !== $storeId ||
             !$this->orderEligibility->isEligible($order)) {
             return [];
+        }
+
+        return $this->getProductsForRequest(
+            $request,
+            $order,
+            $storeId
+        );
+    }
+
+    /**
+     * Retrieve products for an already authorised review request.
+     */
+    public function getProductsForRequest(
+        array $request,
+        Order $order,
+        int $storeId
+    ): array {
+        if (
+            $storeId <= 0 ||
+            (int) ($request['request_id'] ?? 0) <= 0 ||
+            (int) ($request['order_id'] ?? 0) <= 0 ||
+            (int) ($request['order_id'] ?? 0) !== (int) $order->getEntityId() ||
+            (int) ($request['store_id'] ?? 0) !== $storeId ||
+            (int) $order->getStoreId() !== $storeId ||
+            !$this->orderEligibility->isEligible($order)
+        ) {
+            throw new LocalizedException(
+                __('The review request is no longer eligible.')
+            );
         }
 
         $connection = $this->resourceConnection->getConnection();
@@ -113,6 +146,13 @@ class ReviewProducts
             if ($requiredQty <= 0 ||
                 (float) $orderItem->getQtyRefunded() > 0 ||
                 (float) $orderItem->getQtyShipped() < $requiredQty) {
+                continue;
+            }
+
+            if (!$this->productAvailability->exists(
+                $productId,
+                $storeId
+            )) {
                 continue;
             }
 

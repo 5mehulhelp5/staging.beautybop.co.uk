@@ -6,14 +6,14 @@ namespace BeautyBop\CustomerReviews\Controller\Review;
 
 use BeautyBop\CustomerReviews\Model\ReviewCompletionSession;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\Result\RawFactory;
+use BeautyBop\CustomerReviews\Model\ReviewUnavailablePage;
 use Magento\Framework\View\Result\PageFactory;
 use Magento\Store\Model\StoreManagerInterface;
 
 class Success implements HttpGetActionInterface
 {
     public function __construct(
-        private readonly RawFactory $rawFactory,
+        private readonly ReviewUnavailablePage $reviewUnavailablePage,
         private readonly PageFactory $pageFactory,
         private readonly StoreManagerInterface $storeManager,
         private readonly ReviewCompletionSession $reviewCompletionSession
@@ -27,22 +27,10 @@ class Success implements HttpGetActionInterface
             ->getId();
 
         if (!$this->reviewCompletionSession->isAuthorised($storeId)) {
-            $result = $this->rawFactory->create();
-
-            $result->setHttpResponseCode(403);
-
-            $result->setHeader(
-                'Content-Type',
-                'text/plain; charset=UTF-8',
-                true
-            );
-
-            $result->setContents(
-                'Your review confirmation session is invalid or has expired.'
-            );
-        } else {
-            $result = $this->pageFactory->create();
+            return $this->reviewUnavailablePage->create();
         }
+
+        $result = $this->pageFactory->create();
 
         return $this->applySecurityHeaders($result);
     }

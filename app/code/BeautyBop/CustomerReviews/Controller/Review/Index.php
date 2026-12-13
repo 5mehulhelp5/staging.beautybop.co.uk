@@ -6,24 +6,24 @@ namespace BeautyBop\CustomerReviews\Controller\Review;
 
 use BeautyBop\CustomerReviews\Model\ReviewSession;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\Controller\Result\RawFactory;
+use BeautyBop\CustomerReviews\Model\ReviewUnavailablePage;
 use Magento\Framework\View\Result\PageFactory;
 use Magento\Store\Model\StoreManagerInterface;
 
 class Index implements HttpGetActionInterface
 {
-    private RawFactory $rawFactory;
+    private ReviewUnavailablePage $reviewUnavailablePage;
     private PageFactory $pageFactory;
     private StoreManagerInterface $storeManager;
     private ReviewSession $reviewSession;
 
     public function __construct(
-        RawFactory $rawFactory,
+        ReviewUnavailablePage $reviewUnavailablePage,
         PageFactory $pageFactory,
         StoreManagerInterface $storeManager,
         ReviewSession $reviewSession
     ) {
-        $this->rawFactory = $rawFactory;
+        $this->reviewUnavailablePage = $reviewUnavailablePage;
         $this->pageFactory = $pageFactory;
         $this->storeManager = $storeManager;
         $this->reviewSession = $reviewSession;
@@ -38,23 +38,11 @@ class Index implements HttpGetActionInterface
         $authorisedRequest = $this->reviewSession
             ->getAuthorisedRequest($storeId);
 
-        $result = $this->rawFactory->create();
-
-        $result->setHeader(
-            'Content-Type',
-            'text/plain; charset=UTF-8',
-            true
-        );
-
         if ($authorisedRequest === null) {
-            $result->setHttpResponseCode(403);
-
-            $result->setContents(
-                'Your review invitation is invalid or has expired.'
-            );
-        } else {
-            $result = $this->pageFactory->create();
+            return $this->reviewUnavailablePage->create();
         }
+
+        $result = $this->pageFactory->create();
 
         return $this->applySecurityHeaders($result);
     }
