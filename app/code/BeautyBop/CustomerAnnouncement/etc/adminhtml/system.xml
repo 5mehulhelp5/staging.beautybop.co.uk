@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+
+        <tab id="beautybop_extensions" translate="label" sortOrder="8888888">
+            <label>BeautyBop</label>
+        </tab>
+
+        <section id="beautybop_announcement"
+                 translate="label"
+                 sortOrder="240"
+                 showInDefault="1"
+                 showInWebsite="1"
+                 showInStore="1">
+
+            <label>Customer Announcements</label>
+            <tab>beautybop_extensions</tab>
+            <resource>BeautyBop_CustomerAnnouncement::config</resource>
+
+            <group id="general"
+                   translate="label"
+                   sortOrder="10"
+                   showInDefault="1"
+                   showInWebsite="1"
+                   showInStore="1">
+
+                <label>General Settings</label>
+
+                <field id="enabled" translate="label comment"
+                       type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Announcement</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Display the customer announcement banner on the storefront.</comment>
+                </field>
+
+                <field id="title" translate="label"
+                       type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Announcement Title</label>
+                </field>
+
+                <field id="message" translate="label comment"
+                       type="textarea" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Announcement Message</label>
+                    <comment>Enter the message to display to customers.</comment>
+                </field>
+
+                <field id="background_color" translate="label comment"
+                       type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Background Colour</label>
+                    <comment>Enter a hex colour, for example #14533D.</comment>
+                </field>
+
+                <field id="text_color" translate="label comment"
+                       type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text Colour</label>
+                    <comment>Enter a hex colour, for example #FFFFFF.</comment>
+                </field>
+
+                <field id="cta_text" translate="label"
+                       type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CTA Text</label>
+                </field>
+
+                <field id="cta_url" translate="label comment"
+                       type="text" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CTA URL</label>
+                    <comment>Optional HTTPS URL or relative storefront path.</comment>
+                </field>
+
+                <field id="dismissible" translate="label comment"
+                       type="select" sortOrder="80"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow Customer Dismissal</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Allow customers to close the announcement banner.</comment>
+                </field>
+
+            </group>
+        </section>
+    </system>
+</config>
