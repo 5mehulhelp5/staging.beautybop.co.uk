@@ -1,0 +1,99 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \BeautyBop\CustomerAnnouncement\ViewModel\Announcement $viewModel */
+
+$viewModel = $block->getData('view_model');
+
+if (!$viewModel || !$viewModel->isEnabled()) {
+    return;
+}
+
+$title = $viewModel->getTitle();
+$message = $viewModel->getMessage();
+$ctaText = $viewModel->getCtaText();
+$ctaUrl = $viewModel->getCtaUrl();
+$dismissible = $viewModel->isDismissible();
+?>
+
+<div class="bb-customer-announcement"
+     role="region"
+     aria-label="<?= $escaper->escapeHtmlAttr(__('Customer Announcement')) ?>"
+     data-announcement-id="<?= $escaper->escapeHtmlAttr($viewModel->getAnnouncementId()) ?>"
+     style="background-color: <?= $escaper->escapeHtmlAttr($viewModel->getBackgroundColor()) ?>;
+            color: <?= $escaper->escapeHtmlAttr($viewModel->getTextColor()) ?>;"
+     <?php if ($dismissible): ?>
+         data-mage-init='{"BeautyBop_CustomerAnnouncement/js/customer-announcement":{}}'
+     <?php endif; ?>>
+
+    <div class="bb-customer-announcement__inner">
+
+        <div class="bb-customer-announcement__content">
+
+            <?php if ($title !== ''): ?>
+                <strong class="bb-customer-announcement__title">
+                    <?= $escaper->escapeHtml($title) ?>
+                </strong>
+            <?php endif; ?>
+
+            <?php if ($message !== ''): ?>
+                <span class="bb-customer-announcement__message">
+                    <?= $escaper->escapeHtml($message) ?>
+                </span>
+            <?php endif; ?>
+
+            <?php if ($ctaText !== '' && $ctaUrl !== ''): ?>
+                <a class="bb-customer-announcement__link"
+                   href="<?= $escaper->escapeUrl($ctaUrl) ?>">
+                    <?= $escaper->escapeHtml($ctaText) ?>
+                </a>
+            <?php endif; ?>
+
+        </div>
+
+        <?php if ($dismissible): ?>
+            <button type="button"
+                    class="bb-customer-announcement__close"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Dismiss announcement')) ?>">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        <?php endif; ?>
+
+    </div>
+
+</div>
+
+<?php if ($dismissible): ?>
+    <?php
+    $dismissalScript = <<<'JS'
+(function () {
+    var script = document.currentScript;
+    var banner = script && script.previousElementSibling;
+
+    if (!banner || !banner.classList.contains('bb-customer-announcement')) {
+        return;
+    }
+
+    try {
+        var announcementId = banner.getAttribute('data-announcement-id');
+        var dismissedId = localStorage.getItem(
+            'bb_customer_announcement_dismissed'
+        );
+
+        if (announcementId && dismissedId === announcementId) {
+            banner.hidden = true;
+        }
+    } catch (error) {
+        // Keep the announcement visible if storage is unavailable.
+    }
+})();
+JS;
+    ?>
+
+    <?= /* @noEscape */ $secureRenderer->renderTag(
+        'script',
+        [],
+        $dismissalScript,
+        false
+    ) ?>
+<?php endif; ?>

@@ -6,6 +6,7 @@
 @import "./components/checkout/checkout.css";
 @import "./components/form.css";
 @import "./components/announcement-bar.css";
+@import "./components/customer-announcement.css";
 @import "./components/categories-section.css";
 @import "./pages/category.css";
 @import "./components/slider.css";

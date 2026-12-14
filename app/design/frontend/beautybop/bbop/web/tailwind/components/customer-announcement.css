@@ -1,0 +1,96 @@
+/* BeautyBop Customer Announcement */
+
+.bb-customer-announcement {
+    position: relative;
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.bb-customer-announcement[hidden] {
+    display: none !important;
+}
+
+.bb-customer-announcement__inner {
+    position: relative;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 48px;
+}
+
+.bb-customer-announcement__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.bb-customer-announcement__title {
+    font-weight: 700;
+}
+
+.bb-customer-announcement__message {
+    font-weight: 400;
+}
+
+.bb-customer-announcement__link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.bb-customer-announcement__link:hover {
+    color: inherit;
+    opacity: .85;
+}
+
+.bb-customer-announcement__close {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.bb-customer-announcement__close:hover {
+    opacity: .8;
+}
+
+.bb-customer-announcement__close:focus-visible,
+.bb-customer-announcement__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .bb-customer-announcement {
+        font-size: 12px;
+    }
+
+    .bb-customer-announcement__inner {
+        padding: 10px 48px;
+    }
+
+    .bb-customer-announcement__content {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .bb-customer-announcement__title {
+        font-size: 14px;
+    }
+}
